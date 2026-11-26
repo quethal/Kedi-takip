@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kedi Takip">
+  <meta name="theme-color" content="#2563eb">
+  <title>Kedi Sağlık & Takip</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 14px 86px; max-width: 540px; margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 1.3rem; margin: 0; }
+    .sub-date { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+    .cat-badge { background: var(--primary-soft); color: var(--primary); padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+    .alert-box { background: var(--warn-soft); border: 1px solid #fcd34d; color: #92400e; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.86rem; cursor: pointer; }
+    .alert-box.urgent { background: var(--danger-soft); border-color: #fca5a5; color: #991b1b; }
+    .alert-box strong { display: block; margin-bottom: 3px; }
+
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { font-size: 1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .status-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); border: 1px solid #bfdbfe; }
+    .status-card.litter { background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border: 1px solid #bbf7d0; }
+    .status-info h2 { margin: 0 0 4px; font-size: 1.02rem; }
+    .status-info p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .status-days { font-weight: 700; color: var(--primary); margin-top: 4px !important; }
+    .status-card.litter .status-days { color: var(--success); }
+
+    .form-grid { display: grid; gap: 8px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 3px; }
+    input, select, textarea, button {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 0.92rem; background: #fff; color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:active { opacity: 0.88; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; flex-shrink: 0; }
+    .btn-xs { width: auto; padding: 4px 8px; font-size: 0.76rem; border-radius: 6px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { width: auto; background: var(--primary-soft); color: var(--primary); padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: none; }
+
+    /* Malt Kartı */
+    .malt-card { background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fde68a; }
+    .malt-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .malt-streak { font-size: 0.8rem; color: var(--warn); font-weight: 700; margin-top: 2px; }
+    .malt-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .malt-day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--muted); }
+    .malt-dot {
+      width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: #f3f4f6; color: #9ca3af; font-size: 0.82rem; font-weight: 700; border: 1px solid #e5e7eb;
+    }
+    .malt-dot.done { background: var(--success); color: #fff; border-color: var(--success); }
+    .malt-dot.today { border: 2px solid var(--primary); }
+
+    .malt-cal-toggle {
+      margin-top: 12px; width: 100%; background: rgba(217, 119, 6, 0.1); color: #92400e;
+      padding: 7px; font-size: 0.82rem; border-radius: 8px;
+    }
+    .malt-cal-wrap { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed #fcd34d; }
+    .malt-cal-wrap.open { display: block; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cal-nav { width: 32px; height: 32px; padding: 0; border-radius: 8px; background: #fff; color: var(--text); border: 1px solid var(--border); font-size: 1rem; }
+    .cal-title { font-weight: 700; font-size: 0.92rem; text-align: center; }
+    .cal-sub { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-wd { font-size: 0.7rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+    .cal-cell {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      background: #fff; color: var(--text); border: 1px solid #f1f5f9;
+    }
+    .cal-cell.empty-cell { background: transparent; border: none; cursor: default; }
+    .cal-cell.done { background: var(--success); color: #fff; border-color: var(--success); }
+    .cal-cell.today { border: 2px solid var(--primary); }
+
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
+    .item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info h3 { margin: 0 0 3px; font-size: 0.96rem; word-break: break-word; }
+    .item-info p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
+    .done h3 { text-decoration: line-through; color: var(--muted); }
+    .actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-top: 4px; }
+    .pill-ok { background: var(--success-soft); color: var(--success); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .empty { text-align: center; color: var(--muted); padding: 18px 0; font-size: 0.88rem; }
+    .log-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.82rem; color: var(--muted); padding: 7px 0; border-bottom: 1px dashed var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-del {
+      width: 24px; height: 24px; padding: 0; border-radius: 6px; flex-shrink: 0;
+      background: #f3f4f6; color: var(--muted); font-size: 0.95rem; line-height: 1;
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr);
+      max-width: 540px; margin-inline: auto; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); z-index: 50;
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); border: none; padding: 5px 1px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.65rem; font-weight: 600;
+    }
+    .nav-btn span { font-size: 1.1rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    .chart-wrap { width: 100%; height: 150px; margin-top: 8px; }
+    .call-link {
+      display: inline-block; text-decoration: none; background: var(--success); color: #fff;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 6px;
+    }
+    .note-text { white-space: pre-wrap; margin-top: 4px !important; color: var(--text) !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1 id="headerTitle">Kedi Sağlık Takip</h1>
+      <div class="sub-date" id="todayDate"></div>
+    </div>
+    <div class="cat-badge" onclick="switchTab('vet')">Profil / Vet</div>
+  </header>
+
+  <div id="urgentBanner"></div>
+
+  <!-- SEKME 1: MALT & İLAÇLAR -->
+  <section id="tab-meds" class="tab-page active">
+    <div class="card malt-card">
+      <div class="malt-top">
+        <div>
+          <h2 style="margin:0;">🍯 Günlük Malt Takibi</h2>
+          <div class="malt-streak" id="maltStreak"></div>
+        </div>
+        <button id="maltBtn" class="btn-sm" onclick="toggleMalt()">Bugün Ver</button>
+      </div>
+      <div class="malt-week" id="maltWeek"></div>
+      <button class="malt-cal-toggle" id="maltCalToggle" onclick="toggleMaltCal()">📅 Tüm Ayları Gör</button>
+      <div class="malt-cal-wrap" id="maltCalWrap">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeCalMonth(-1)">‹</button>
+          <div class="cal-title">
+            <div id="calMonthTitle"></div>
+            <div class="cal-sub" id="calMonthCount"></div>
+          </div>
+          <button class="cal-nav" onclick="changeCalMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Yeni İlaç / Vitamin / Bakım</h2>
+      <div class="form-grid">
+        <input type="text" id="medName" placeholder="Adı (Örn: Vitamin, Göz Damlası, Antibiyotik)">
+        <div class="row-2">
+          <input type="text" id="medDose" placeholder="Doz (Örn: 1 ml, yarım tablet)">
+          <input type="text" id="medTime" placeholder="Saat/Sıklık (Örn: Sabah 09:00)">
+        </div>
+        <button onclick="addMed()">Listeye Ekle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bugünkü İlaç Listesi</h2>
+      <div id="medList"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Son İşlem Geçmişi</span>
+        <button id="clearLogsBtn" class="btn-xs btn-danger" onclick="clearLogs()">Tümünü Temizle</button>
+      </h2>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 2: PARAZİT & AŞI -->
+  <section id="tab-care" class="tab-page">
+    <div class="card">
+      <h2>Parazit & Aşı Ekle</h2>
+      <div class="chips">
+        <button class="chip" onclick="fillPreset('İç Parazit', 60)">+ İç Parazit (60g)</button>
+        <button class="chip" onclick="fillPreset('Dış Parazit', 30)">+ Dış Parazit (30g)</button>
+        <button class="chip" onclick="fillPreset('Karma Aşı', 365)">+ Karma (1 Yıl)</button>
+        <button class="chip" onclick="fillPreset('Kuduz Aşısı', 365)">+ Kuduz (1 Yıl)</button>
+        <button class="chip" onclick="fillPreset('Lösemi Aşısı', 365)">+ Lösemi (1 Yıl)</button>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="careName" placeholder="İşlem adı (Örn: İç Parazit)">
+        <div class="row-2">
+          <div>
+            <label for="careLastDate">Son Yapılan Tarih</label>
+            <input type="date" id="careLastDate">
+          </div>
+          <div>
+            <label for="careInterval">Tekrar Süresi (Gün)</label>
+            <input type="number" id="careInterval" placeholder="Örn: 60" min="1">
+          </div>
+        </div>
+        <input type="text" id="careNote" placeholder="Marka / Not (İsteğe bağlı)">
+        <button onclick="addCare()">Takvime Ekle</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Yaklaşan İşlemler</h2>
+      <div id="careList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 3: PETKIT PRO MAX TUVALET -->
+  <section id="tab-litter" class="tab-page">
+    <div class="card status-card litter">
+      <div class="status-info">
+        <h2>🚽 Petkit Pro Max Tuvalet</h2>
+        <p id="litterLastText">Henüz temizlik kaydı yok.</p>
+        <p class="status-days" id="litterDaysText"></p>
+      </div>
+      <button class="btn-sm btn-success" onclick="quickClean('litter', 'Genel Temizlik')">Bugün Temizlendi</button>
+    </div>
+
+    <div class="card">
+      <h2>Temizlik / Bakım Kaydı Ekle</h2>
+      <div class="chips">
+        <button class="chip" onclick="fillDevice('litter', 'Genel Temizlik')">+ Genel Temizlik</button>
+        <button class="chip" onclick="fillDevice('litter', 'Tam Kum Değişimi')">+ Tam Kum Değişimi</button>
+        <button class="chip" onclick="fillDevice('litter', 'Koku Giderici (N50)')">+ Koku Giderici</button>
+        <button class="chip" onclick="fillDevice('litter', 'Çöp Torbası Değişimi')">+ Çöp Torbası</button>
+      </div>
+      <div class="form-grid">
+        <div class="row-2">
+          <div>
+            <label for="litterType">Yapılan İşlem</label>
+            <input type="text" id="litterType" placeholder="Örn: Genel Temizlik">
+          </div>
+          <div>
+            <label for="litterDate">Tarih</label>
+            <input type="date" id="litterDate">
+          </div>
+        </div>
+        <input type="text" id="litterNote" placeholder="Not (İsteğe bağlı)">
+        <button onclick="addDeviceLog('litter')">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tuvalet Temizlik Geçmişi</h2>
+      <div id="litterList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 4: PETKIT SU PINARI -->
+  <section id="tab-fountain" class="tab-page">
+    <div class="card status-card">
+      <div class="status-info">
+        <h2>💧 Petkit Su Pınarı</h2>
+        <p id="fountainLastText">Henüz temizlik kaydı yok.</p>
+        <p class="status-days" id="fountainDaysText"></p>
+      </div>
+      <button class="btn-sm" onclick="quickClean('fountain', 'Hazne & Pompa Temizliği')">Bugün Temizlendi</button>
+    </div>
+
+    <div class="card">
+      <h2>Temizlik / Filtre Kaydı Ekle</h2>
+      <div class="chips">
+        <button class="chip" onclick="fillDevice('fountain', 'Hazne & Pompa Temizliği')">+ Hazne & Pompa</button>
+        <button class="chip" onclick="fillDevice('fountain', 'Filtre Değişimi')">+ Filtre Değişimi</button>
+        <button class="chip" onclick="fillDevice('fountain', 'Sünger Değişimi')">+ Sünger Değişimi</button>
+        <button class="chip" onclick="fillDevice('fountain', 'Su Yenileme')">+ Su Yenileme</button>
+      </div>
+      <div class="form-grid">
+        <div class="row-2">
+          <div>
+            <label for="fountainType">Yapılan İşlem</label>
+            <input type="text" id="fountainType" placeholder="Örn: Hazne Temizliği">
+          </div>
+          <div>
+            <label for="fountainDate">Tarih</label>
+            <input type="date" id="fountainDate">
+          </div>
+        </div>
+        <input type="text" id="fountainNote" placeholder="Not (İsteğe bağlı)">
+        <button onclick="addDeviceLog('fountain')">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Su Pınarı Temizlik Geçmişi</h2>
+      <div id="fountainList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 5: KİLO TAKİBİ -->
+  <section id="tab-weight" class="tab-page">
+    <div class="card">
+      <h2>Kilo Kaydet</h2>
+      <div class="form-grid">
+        <div class="row-2">
+          <div>
+            <label for="weightVal">Kilo (kg)</label>
+            <input type="number" id="weightVal" step="0.05" placeholder="Örn: 4.25">
+          </div>
+          <div>
+            <label for="weightDate">Tarih</label>
+            <input type="date" id="weightDate">
+          </div>
+        </div>
+        <input type="text" id="weightNote" placeholder="Not (Örn: Yeni mamaya geçildi, iştah iyi)">
+        <button onclick="addWeight()">Kiloyu Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kilo Değişim Grafiği</h2>
+      <div id="weightChart" class="chart-wrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Kilo Geçmişi</h2>
+      <div id="weightList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 6: VETERİNER & PROFİL -->
+  <section id="tab-vet" class="tab-page">
+    <div class="card">
+      <h2>Kedi & Veteriner Bilgileri</h2>
+      <div class="form-grid">
+        <div class="row-2">
+          <div>
+            <label for="pCatName">Kedi Adı</label>
+            <input type="text" id="pCatName" placeholder="Örn: Pamuk">
+          </div>
+          <div>
+            <label for="pBirth">Doğum Tarihi</label>
+            <input type="date" id="pBirth">
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="pChip">Çip Numarası</label>
+            <input type="text" id="pChip" placeholder="15 haneli no">
+          </div>
+          <div>
+            <label for="pFood">Kullandığı Mama</label>
+            <input type="text" id="pFood" placeholder="Marka / Çeşit">
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="pVetName">Veteriner / Klinik</label>
+            <input type="text" id="pVetName" placeholder="Klinik adı">
+          </div>
+          <div>
+            <label for="pVetPhone">Veteriner Telefon</label>
+            <input type="tel" id="pVetPhone" placeholder="05xx xxx xx xx">
+          </div>
+        </div>
+        <button onclick="saveProfile()">Bilgileri Kaydet</button>
+        <div id="vetCallWrap"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Veteriner / Sağlık Notu Ekle</h2>
+      <div class="form-grid">
+        <div class="row-2">
+          <input type="text" id="noteTitle" placeholder="Başlık (Örn: Yıllık Kontrol)">
+          <input type="date" id="noteDate">
+        </div>
+        <textarea id="noteBody" placeholder="Muayene sonucu, doktorun söyledikleri, tahlil veya mama notu..."></textarea>
+        <button onclick="addNote()">Notu Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kayıtlı Notlar</h2>
+      <div id="noteList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Veri Yedekleme</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">
+        Veriler telefonunda saklanır. Telefon değiştirirsen veya tarayıcıyı sıfırlarsan diye yedek alabilirsin.
+      </p>
+      <div class="row-2">
+        <button class="btn-secondary" onclick="exportData()">Yedek İndir</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Yedek Yükle</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </section>
+
+  <!-- ALT MENÜ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-meds" onclick="switchTab('meds')"><span>💊</span>Malt/İlaç</button>
+    <button class="nav-btn" id="nav-care" onclick="switchTab('care')"><span>🛡️</span>Parazit</button>
+    <button class="nav-btn" id="nav-litter" onclick="switchTab('litter')"><span>🚽</span>Tuvalet</button>
+    <button class="nav-btn" id="nav-fountain" onclick="switchTab('fountain')"><span>💧</span>Su Pınarı</button>
+    <button class="nav-btn" id="nav-weight" onclick="switchTab('weight')"><span>⚖️</span>Kilo</button>
+    <button class="nav-btn" id="nav-vet" onclick="switchTab('vet')"><span>🩺</span>Vet/Not</button>
+  </nav>
+
+  <script>
+    function localTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const d = parseLocalDate(dateStr);
+      d.setDate(d.getDate() + Number(days));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function daysFromToday(targetDateStr) {
+      const today = parseLocalDate(localTodayStr());
+      const target = parseLocalDate(targetDateStr);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function formatTR(dateStr) {
+      if (!dateStr) return '-';
+      return parseLocalDate(dateStr).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    const STORAGE_KEY = 'kedi_takip_v2';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      profile: { catName: '', birth: '', chip: '', food: '', vetName: '', vetPhone: '' },
+      malt: { history: [] },
+      meds: [],
+      care: [],
+      litter: [],
+      fountain: [],
+      weights: [],
+      notes: [],
+      logs: []
+    };
+    if (!state.malt) state.malt = { history: [] };
+    if (!state.litter) state.litter = [];
+    if (!state.fountain) state.fountain = [];
+
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear();
+    let calMonth = nowInit.getMonth();
+    let calOpen = false;
+
+    function save() {
+      state.logs = state.logs.slice(0, 40);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function addLog(text) {
+      const now = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift(`${now} — ${text}`);
+    }
+
+    function deleteLog(index) {
+      state.logs.splice(index, 1);
+      save();
+    }
+
+    function clearLogs() {
+      if (!state.logs.length) return;
+      if (!confirm('Tüm işlem geçmişi silinsin mi?')) return;
+      state.logs = [];
+      save();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // --- PETKIT TUVALET & SU PINARI ---
+    function fillDevice(device, typeText) {
+      document.getElementById(device + 'Type').value = typeText;
+      if (!document.getElementById(device + 'Date').value) {
+        document.getElementById(device + 'Date').value = localTodayStr();
+      }
+    }
+
+    function quickClean(device, defaultType) {
+      const today = localTodayStr();
+      state[device].unshift({ id: Date.now(), type: defaultType, date: today, note: '' });
+      state[device].sort((a, b) => b.date.localeCompare(a.date));
+      const label = device === 'litter' ? 'Petkit Pro Max Tuvalet' : 'Petkit Su Pınarı';
+      addLog(`${label}: ${defaultType}`);
+      save();
+    }
+
+    function addDeviceLog(device) {
+      const type = document.getElementById(device + 'Type').value.trim() || 'Genel Temizlik';
+      const date = document.getElementById(device + 'Date').value || localTodayStr();
+      const note = document.getElementById(device + 'Note').value.trim();
+      state[device].unshift({ id: Date.now(), type, date, note });
+      state[device].sort((a, b) => b.date.localeCompare(a.date));
+      const label = device === 'litter' ? 'Petkit Pro Max Tuvalet' : 'Petkit Su Pınarı';
+      addLog(`${label}: ${type}`);
+      document.getElementById(device + 'Type').value = '';
+      document.getElementById(device + 'Note').value = '';
+      save();
+    }
+
+    function deleteDeviceLog(device, id) {
+      if (!confirm('Bu temizlik kaydını silmek istiyor musun?')) return;
+      state[device] = state[device].filter(item => item.id !== id);
+      save();
+    }
+
+    function renderDevice(device) {
+      const list = state[device];
+      const lastEl = document.getElementById(device + 'LastText');
+      const daysEl = document.getElementById(device + 'DaysText');
+      const listEl = document.getElementById(device + 'List');
+
+      if (list.length) {
+        const latest = list[0];
+        const diff = -daysFromToday(latest.date);
+        lastEl.textContent = `Son: ${formatTR(latest.date)} (${latest.type})`;
+        if (diff === 0) daysEl.textContent = 'Bugün temizlendi ✓';
+        else if (diff > 0) daysEl.textContent = `${diff} gün önce temizlendi`;
+        else daysEl.textContent = `${Math.abs(diff)} gün sonrası için kayıtlı`;
+      } else {
+        lastEl.textContent = 'Henüz temizlik kaydı yok.';
+        daysEl.textContent = '';
+      }
+
+      listEl.innerHTML = list.length ? list.map(item => `
+        <div class="item">
+          <div class="item-info">
+            <h3>${esc(item.type)}</h3>
+            <p>${formatTR(item.date)}${item.note ? ' • ' + esc(item.note) : ''}</p>
+          </div>
+          <button class="btn-sm btn-danger" onclick="deleteDeviceLog('${device}', ${item.id})">Sil</button>
+        </div>
+      `).join('') : '<div class="empty">Henüz kayıt eklenmedi.</div>';
+    }
+
+    // --- GÜNLÜK MALT & AYLIK TAKVİM ---
+    function toggleMalt() {
+      const today = localTodayStr();
+      const idx = state.malt.history.indexOf(today);
+      if (idx > -1) {
+        state.malt.history.splice(idx, 1);
+      } else {
+        state.malt.history.push(today);
+        addLog('Günlük malt verildi');
+      }
+      save();
+    }
+
+    function toggleMaltDate(dateStr) {
+      const idx = state.malt.history.indexOf(dateStr);
+      if (idx > -1) {
+        state.malt.history.splice(idx, 1);
+      } else {
+        state.malt.history.push(dateStr);
+        if (dateStr === localTodayStr()) addLog('Günlük malt verildi');
+      }
+      save();
+    }
+
+    function toggleMaltCal() {
+      calOpen = !calOpen;
+      document.getElementById('maltCalWrap').classList.toggle('open', calOpen);
+      document.getElementById('maltCalToggle').textContent = calOpen ? '▲ Takvimi Gizle' : '📅 Tüm Ayları Gör';
+      if (calOpen) renderMaltCalendar();
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      else if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderMaltCalendar();
+    }
+
+    function renderMaltCalendar() {
+      const monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+      const weekdays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+      const today = localTodayStr();
+      const set = new Set(state.malt.history);
+
+      document.getElementById('calMonthTitle').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let monthCount = 0;
+      let html = weekdays.map(w => `<div class="cal-wd">${w}</div>`).join('');
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-cell empty-cell"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mStr = String(calMonth + 1).padStart(2, '0');
+        const dStr = String(d).padStart(2, '0');
+        const fullDate = `${calYear}-${mStr}-${dStr}`;
+        const done = set.has(fullDate);
+        if (done) monthCount++;
+        const isToday = fullDate === today;
+        html += `<div class="cal-cell ${done ? 'done' : ''} ${isToday ? 'today' : ''}" onclick="toggleMaltDate('${fullDate}')">${d}</div>`;
+      }
+
+      document.getElementById('calMonthCount').textContent = `Bu ay ${monthCount} gün verildi`;
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function getMaltStreak() {
+      const set = new Set(state.malt.history);
+      let streak = 0;
+      let cursor = localTodayStr();
+      if (!set.has(cursor)) cursor = addDays(cursor, -1);
+      while (set.has(cursor)) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    function renderMalt() {
+      const today = localTodayStr();
+      const set = new Set(state.malt.history);
+      const isDone = set.has(today);
+
+      const btn = document.getElementById('maltBtn');
+      btn.textContent = isDone ? 'Bugün Verildi ✓' : 'Bugün Ver';
+      btn.className = 'btn-sm ' + (isDone ? 'btn-success' : '');
+
+      const streak = getMaltStreak();
+      document.getElementById('maltStreak').textContent = streak > 0
+        ? `🔥 ${streak} gün üst üste verildi`
+        : 'Bugün henüz verilmedi';
+
+      const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      let html = '';
+      for (let i = -6; i <= 0; i++) {
+        const dStr = addDays(today, i);
+        const dObj = parseLocalDate(dStr);
+        const done = set.has(dStr);
+        const isToday = i === 0;
+        html += `
+          <div class="malt-day" onclick="toggleMaltDate('${dStr}')" style="cursor:pointer;">
+            <span>${dayNames[dObj.getDay()]}</span>
+            <div class="malt-dot ${done ? 'done' : ''} ${isToday ? 'today' : ''}">
+              ${done ? '✓' : dObj.getDate()}
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById('maltWeek').innerHTML = html;
+      if (calOpen) renderMaltCalendar();
+    }
+
+    // --- İLAÇLAR ---
+    function addMed() {
+      const name = document.getElementById('medName').value.trim();
+      const dose = document.getElementById('medDose').value.trim();
+      const time = document.getElementById('medTime').value.trim();
+      if (!name) return alert('Lütfen ilaç veya bakım adını yaz.');
+      state.meds.push({ id: Date.now(), name, dose: dose || '-', time: time || '-', lastGiven: null });
+      document.getElementById('medName').value = '';
+      document.getElementById('medDose').value = '';
+      document.getElementById('medTime').value = '';
+      save();
+    }
+
+    function toggleMed(id) {
+      const med = state.meds.find(m => m.id === id);
+      if (!med) return;
+      const today = localTodayStr();
+      if (med.lastGiven === today) {
+        med.lastGiven = null;
+      } else {
+        med.lastGiven = today;
+        addLog(`${med.name} (${med.dose}) verildi`);
+      }
+      save();
+    }
+
+    function deleteMed(id) {
+      if (!confirm('Bu ilacı silmek istiyor musun?')) return;
+      state.meds = state.meds.filter(m => m.id !== id);
+      save();
+    }
+
+    // --- PARAZİT & AŞI ---
+    function fillPreset(name, days) {
+      document.getElementById('careName').value = name;
+      document.getElementById('careInterval').value = days;
+      if (!document.getElementById('careLastDate').value) {
+        document.getElementById('careLastDate').value = localTodayStr();
+      }
+    }
+
+    function addCare() {
+      const name = document.getElementById('careName').value.trim();
+      const lastDate = document.getElementById('careLastDate').value;
+      const interval = parseInt(document.getElementById('careInterval').value, 10);
+      const note = document.getElementById('careNote').value.trim();
+      if (!name || !lastDate || !interval) return alert('İşlem adı, son tarih ve tekrar süresini doldur.');
+      state.care.push({ id: Date.now(), name, lastDate, interval, note });
+      document.getElementById('careName').value = '';
+      document.getElementById('careInterval').value = '';
+      document.getElementById('careNote').value = '';
+      save();
+    }
+
+    function renewCare(id) {
+      const item = state.care.find(c => c.id === id);
+      if (!item) return;
+      if (!confirm(`"${item.name}" bugün yapıldı olarak güncellensin mi?`)) return;
+      item.lastDate = localTodayStr();
+      addLog(`${item.name} uygulandı (Sonraki: ${formatTR(addDays(item.lastDate, item.interval))})`);
+      save();
+    }
+
+    function deleteCare(id) {
+      if (!confirm('Bu takvim kaydını silmek istiyor musun?')) return;
+      state.care = state.care.filter(c => c.id !== id);
+      save();
+    }
+
+    // --- KİLO ---
+    function addWeight() {
+      const val = parseFloat(document.getElementById('weightVal').value);
+      const date = document.getElementById('weightDate').value || localTodayStr();
+      const note = document.getElementById('weightNote').value.trim();
+      if (!val || val <= 0) return alert('Geçerli bir kilo değeri gir.');
+      state.weights.push({ id: Date.now(), val, date, note });
+      state.weights.sort((a, b) => b.date.localeCompare(a.date));
+      addLog(`Kilo kaydedildi: ${val} kg`);
+      document.getElementById('weightVal').value = '';
+      document.getElementById('weightNote').value = '';
+      save();
+    }
+
+    function deleteWeight(id) {
+      if (!confirm('Bu kilo kaydını silmek istiyor musun?')) return;
+      state.weights = state.weights.filter(w => w.id !== id);
+      save();
+    }
+
+    // --- PROFİL & NOTLAR ---
+    function saveProfile() {
+      state.profile = {
+        catName: document.getElementById('pCatName').value.trim(),
+        birth: document.getElementById('pBirth').value,
+        chip: document.getElementById('pChip').value.trim(),
+        food: document.getElementById('pFood').value.trim(),
+        vetName: document.getElementById('pVetName').value.trim(),
+        vetPhone: document.getElementById('pVetPhone').value.trim()
+      };
+      save();
+      alert('Bilgiler kaydedildi.');
+    }
+
+    function addNote() {
+      const title = document.getElementById('noteTitle').value.trim();
+      const date = document.getElementById('noteDate').value || localTodayStr();
+      const body = document.getElementById('noteBody').value.trim();
+      if (!title && !body) return alert('En azından başlık veya not yaz.');
+      state.notes.unshift({ id: Date.now(), title: title || 'Veteriner Notu', date, body });
+      state.notes.sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteBody').value = '';
+      save();
+    }
+
+    function deleteNote(id) {
+      if (!confirm('Bu notu silmek istiyor musun?')) return;
+      state.notes = state.notes.filter(n => n.id !== id);
+      save();
+    }
+
+    // --- YEDEKLEME ---
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kedi-takip-yedek-${localTodayStr()}.json`;
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.meds || !parsed.care) throw new Error();
+          if (!parsed.malt) parsed.malt = { history: [] };
+          if (!parsed.litter) parsed.litter = [];
+          if (!parsed.fountain) parsed.fountain = [];
+          state = parsed;
+          save();
+          alert('Yedek başarıyla yüklendi.');
+        } catch {
+          alert('Geçersiz yedek dosyası.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // --- RENDER ---
+    function renderChart() {
+      const wrap = document.getElementById('weightChart');
+      const items = [...state.weights].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+      if (items.length < 2) {
+        wrap.innerHTML = '<div class="empty">Grafik için en az 2 kilo kaydı gerekir.</div>';
+        return;
+      }
+      const vals = items.map(i => i.val);
+      const min = Math.min(...vals) - 0.3;
+      const max = Math.max(...vals) + 0.3;
+      const w = 320, h = 130, pad = 24;
+      const pts = items.map((item, idx) => {
+        const x = pad + (idx * (w - pad * 2)) / (items.length - 1);
+        const y = h - pad - ((item.val - min) / (max - min || 1)) * (h - pad * 2);
+        return { x, y, val: item.val, date: item.date.slice(5).replace('-', '.') };
+      });
+      const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;overflow:visible;">
+          <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${poly}" />
+          ${pts.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="4" fill="#2563eb" />
+            <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" fill="#111827" font-weight="600">${p.val}</text>
+            <text x="${p.x}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#6b7280">${p.date}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderAll() {
+      const today = localTodayStr();
+      document.getElementById('headerTitle').textContent = state.profile.catName
+        ? `${state.profile.catName} — Takip`
+        : 'Kedi Sağlık Takip';
+
+      renderMalt();
+      renderDevice('litter');
+      renderDevice('fountain');
+
+      const upcoming = state.care.map(c => {
+        const nextDate = addDays(c.lastDate, c.interval);
+        const left = daysFromToday(nextDate);
+        return { ...c, nextDate, left };
+      }).sort((a, b) => a.left - b.left);
+
+      const alerts = upcoming.filter(u => u.left <= 7);
+      const banner = document.getElementById('urgentBanner');
+      if (alerts.length) {
+        const isOverdue = alerts.some(a => a.left <= 0);
+        banner.innerHTML = `
+          <div class="alert-box ${isOverdue ? 'urgent' : ''}" onclick="switchTab('care')">
+            <strong>Yaklaşan / Geciken İşlemler</strong>
+            ${alerts.map(a => {
+              const txt = a.left < 0 ? `${Math.abs(a.left)} gün gecikti!` : a.left === 0 ? 'Bugün!' : `${a.left} gün kaldı`;
+              return `• ${esc(a.name)}: ${txt}`;
+            }).join('<br>')}
+          </div>
+        `;
+      } else {
+        banner.innerHTML = '';
+      }
+
+      const medList = document.getElementById('medList');
+      medList.innerHTML = state.meds.length ? state.meds.map(m => {
+        const isDone = m.lastGiven === today;
+        return `
+          <div class="item ${isDone ? 'done' : ''}">
+            <div class="item-info">
+              <h3>${esc(m.name)}</h3>
+              <p>Doz: ${esc(m.dose)} • ${esc(m.time)}</p>
+            </div>
+            <div class="actions">
+              <button class="btn-sm ${isDone ? 'btn-success' : 'btn-secondary'}" onclick="toggleMed(${m.id})">
+                ${isDone ? 'Verildi ✓' : 'Ver'}
+              </button>
+              <button class="btn-sm btn-danger" onclick="deleteMed(${m.id})">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="empty">Henüz ilaç veya bakım eklenmedi.</div>';
+
+      const clearBtn = document.getElementById('clearLogsBtn');
+      clearBtn.style.display = state.logs.length ? 'inline-block' : 'none';
+      document.getElementById('logList').innerHTML = state.logs.length
+        ? state.logs.slice(0, 20).map((l, idx) => `
+            <div class="log-item">
+              <span>${esc(l)}</span>
+              <button class="log-del" onclick="deleteLog(${idx})" title="Sil">×</button>
+            </div>
+          `).join('')
+        : '<div class="empty">Henüz işlem kaydı yok.</div>';
+
+      const careList = document.getElementById('careList');
+      careList.innerHTML = upcoming.length ? upcoming.map(c => {
+        let pillClass = 'pill-ok', statusTxt = `${c.left} gün kaldı`;
+        if (c.left < 0) { pillClass = 'pill-danger'; statusTxt = `${Math.abs(c.left)} gün gecikti!`; }
+        else if (c.left === 0) { pillClass = 'pill-danger'; statusTxt = 'Bugün yapılmalı!'; }
+        else if (c.left <= 7) { pillClass = 'pill-warn'; statusTxt = `${c.left} gün kaldı`; }
+
+        return `
+          <div class="item">
+            <div class="item-info">
+              <h3>${esc(c.name)}</h3>
+              <p>Son: ${formatTR(c.lastDate)} • Sonraki: <strong>${formatTR(c.nextDate)}</strong></p>
+              ${c.note ? `<p>${esc(c.note)}</p>` : ''}
+              <span class="pill ${pillClass}">${statusTxt}</span>
+            </div>
+            <div class="actions">
+              <button class="btn-sm btn-success" onclick="renewCare(${c.id})">Yapıldı</button>
+              <button class="btn-sm btn-danger" onclick="deleteCare(${c.id})">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="empty">Henüz parazit veya aşı eklenmedi.</div>';
+
+      renderChart();
+      const weightList = document.getElementById('weightList');
+      weightList.innerHTML = state.weights.length ? state.weights.map((w, i) => {
+        const prev = state.weights[i + 1];
+        let diffHtml = '';
+        if (prev) {
+          const diff = (w.val - prev.val).toFixed(2);
+          if (diff > 0) diffHtml = `<span class="pill pill-warn">+${diff} kg</span>`;
+          else if (diff < 0) diffHtml = `<span class="pill pill-ok">${diff} kg</span>`;
+        }
+        return `
+          <div class="item">
+            <div class="item-info">
+              <h3>${w.val} kg ${diffHtml}</h3>
+              <p>${formatTR(w.date)}${w.note ? ' • ' + esc(w.note) : ''}</p>
+            </div>
+            <button class="btn-sm btn-danger" onclick="deleteWeight(${w.id})">Sil</button>
+          </div>
+        `;
+      }).join('') : '<div class="empty">Henüz kilo kaydı yok.</div>';
+
+      document.getElementById('pCatName').value = state.profile.catName || '';
+      document.getElementById('pBirth').value = state.profile.birth || '';
+      document.getElementById('pChip').value = state.profile.chip || '';
+      document.getElementById('pFood').value = state.profile.food || '';
+      document.getElementById('pVetName').value = state.profile.vetName || '';
+      document.getElementById('pVetPhone').value = state.profile.vetPhone || '';
+
+      const vetWrap = document.getElementById('vetCallWrap');
+      vetWrap.innerHTML = state.profile.vetPhone
+        ? `<a class="call-link" href="tel:${esc(state.profile.vetPhone)}">📞 ${esc(state.profile.vetName || 'Veterineri')} Ara</a>`
+        : '';
+
+      document.getElementById('noteList').innerHTML = state.notes.length ? state.notes.map(n => `
+        <div class="item" style="align-items:flex-start;">
+          <div class="item-info">
+            <h3>${esc(n.title)}</h3>
+            <p>${formatTR(n.date)}</p>
+            ${n.body ? `<p class="note-text">${esc(n.body)}</p>` : ''}
+          </div>
+          <button class="btn-sm btn-danger" onclick="deleteNote(${n.id})">Sil</button>
+        </div>
+      `).join('') : '<div class="empty">Henüz veteriner notu yok.</div>';
+    }
+
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('tr-TR', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    const tStr = localTodayStr();
+    document.getElementById('careLastDate').value = tStr;
+    document.getElementById('litterDate').value = tStr;
+    document.getElementById('fountainDate').value = tStr;
+    document.getElementById('weightDate').value = tStr;
+    document.getElementById('noteDate').value = tStr;
+
+    renderAll();
+  </script>
+</body>
+</html>
